@@ -1,0 +1,46 @@
+{
+  "name": "mica-ui-workspace",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace @mica-ui/docs",
+    "build": "npm run build --workspace @gacfox/mica-ui && npm run build --workspace @mica-ui/docs",
+    "test": "npm run test --workspace @gacfox/mica-ui",
+    "test:watch": "npm run test:watch --workspace @gacfox/mica-ui",
+    "test:e2e": "playwright test",
+    "test:e2e:update": "playwright test --update-snapshots",
+    "typecheck": "npm run typecheck --workspace @gacfox/mica-ui && npm run typecheck --workspace @mica-ui/docs",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "release": "npm run build && npm publish --workspace @gacfox/mica-ui --access public"
+  },
+  "engines": {
+    "node": ">=20.19"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.0",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.15",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.0",
+    "jsdom": "^31.2.0",
+    "prettier": "^3.10.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.75.0",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  }
+}

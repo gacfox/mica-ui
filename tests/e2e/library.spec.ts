@@ -1,0 +1,366 @@
+import { expect, test } from '@playwright/test';
+import { componentDocs } from '../../apps/docs/src/content/componentDocs';
+
+test('renders the classic workspace and switches all three themes', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Mica UI 组件库' })).toBeVisible();
+  await expect(page.locator('.workspace-layout')).toBeVisible();
+  await expect(page.locator('.workspace-west')).toBeVisible();
+  await expect(page.getByRole('tab', { name: '首页', exact: true })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  );
+  await expect(page.getByRole('button', { name: '关闭 首页' })).toHaveCount(0);
+  for (const category of ['指南', '通用', '布局', '导航', '数据录入', '数据展示', '反馈', '资源']) {
+    const group = page.locator('.workspace-west .mica-tree > li').filter({
+      has: page.getByRole('button', { name: category, exact: true }),
+    });
+    await expect(group).toHaveAttribute('aria-expanded', 'true');
+  }
+
+  for (const [label, theme] of [
+    ['经典蓝', 'classic-blue'],
+    ['石板灰', 'slate-gray'],
+    ['墨黑', 'ink-black'],
+  ] as const) {
+    await page.getByRole('combobox', { name: '官网主题' }).click();
+    await page.getByRole('option', { name: label, exact: true }).click();
+    await expect(page.locator('.site-provider')).toHaveAttribute('data-mica-theme', theme);
+    await expect(page).toHaveScreenshot(`home-${theme}.png`, { fullPage: true });
+  }
+});
+
+test('keeps workspace splitters inside the center workspace rows', async ({ page }) => {
+  await page.goto('/');
+  const north = page.locator('.workspace-layout .mica-layout__panel--north');
+  const south = page.locator('.workspace-layout .mica-layout__panel--south');
+  const splitter = page.getByRole('separator', { name: 'Resize west panel' });
+  const [northBox, southBox, splitterBox] = await Promise.all([
+    north.boundingBox(),
+    south.boundingBox(),
+    splitter.boundingBox(),
+  ]);
+  expect(northBox && southBox && splitterBox).toBeTruthy();
+  expect(splitterBox?.y ?? 0).toBeGreaterThanOrEqual(
+    (northBox?.y ?? 0) + (northBox?.height ?? 0) - 1,
+  );
+  expect((splitterBox?.y ?? 0) + (splitterBox?.height ?? 0)).toBeLessThanOrEqual(
+    (southBox?.y ?? 0) + 1,
+  );
+});
+
+test('opens, activates, deduplicates and closes center tabs', async ({ page }) => {
+  await page.goto('/#/guide/getting-started');
+  await expect(page.getByRole('heading', { name: '快速开始', exact: true })).toBeVisible();
+  await expect(page.locator('.workspace-tabs > .mica-tabs__bar').getByRole('tab')).toHaveCount(2);
+
+  const search = page.getByRole('textbox', { name: '全站搜索' });
+  await search.fill('DataGrid');
+  await search.press('Enter');
+  await expect(page).toHaveURL(/#\/components\/data-grid$/);
+  await expect(page.getByRole('heading', { name: 'DataGrid 数据表格' })).toBeVisible();
+
+  await page
+    .locator('.workspace-west')
+    .getByRole('button', { name: 'Button 按钮', exact: true })
+    .click();
+  await expect(page.getByRole('tab', { name: 'Button 按钮', exact: true })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  );
+  await expect(page.locator('.workspace-tabs > .mica-tabs__bar').getByRole('tab')).toHaveCount(4);
+  await page
+    .locator('.workspace-west')
+    .getByRole('button', { name: 'Button 按钮', exact: true })
+    .click();
+  await expect(page.locator('.workspace-tabs > .mica-tabs__bar').getByRole('tab')).toHaveCount(4);
+
+  await page.getByRole('tab', { name: 'DataGrid 数据表格', exact: true }).click();
+  await page.getByRole('button', { name: '关闭 DataGrid 数据表格' }).click();
+  await expect(page.getByRole('tab', { name: '快速开始', exact: true })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  );
+  await page.getByRole('button', { name: '关闭 快速开始' }).click();
+  await expect(page.getByRole('tab', { name: '首页', exact: true })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  );
+  await expect(page.locator('.workspace-tabs > .mica-tabs__bar').getByRole('tab')).toHaveCount(2);
+});
+
+test('scrolls long component documentation inside the active tab', async ({ page }) => {
+  await page.goto('/#/components/data-grid');
+  const panel = page.locator('.workspace-document:not([hidden])');
+  await expect(panel).toBeVisible();
+  const canScroll = await panel.evaluate((element) => element.scrollHeight > element.clientHeight);
+  expect(canScroll).toBe(true);
+  await panel.evaluate((element) => element.scrollTo(0, element.scrollHeight));
+  await expect.poll(() => panel.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+  await expect(page.getByRole('navigation', { name: '组件文档翻页' })).toBeVisible();
+});
+
+test('centers the vertical timeline line under its dots', async ({ page }) => {
+  await page.goto('/#/components/timeline');
+  const offsets = await page.locator('.mica-timeline--vertical').evaluate((timeline) =>
+    [...timeline.querySelectorAll('.mica-timeline__item')]
+      .map((item) => {
+        const dot = item.querySelector('.mica-timeline__dot')?.getBoundingClientRect();
+        const line = item.querySelector('.mica-timeline__line')?.getBoundingClientRect();
+        if (!dot || !line) return null;
+        return Math.abs(dot.left + dot.width / 2 - (line.left + line.width / 2));
+      })
+      .filter((offset): offset is number => offset != null),
+  );
+  expect(offsets.length).toBeGreaterThan(0);
+  expect(Math.max(...offsets)).toBeLessThanOrEqual(1);
+});
+
+test('renders a visible ConnectionLine workflow between two ports', async ({ page }) => {
+  await page.goto('/#/components/connection-line');
+  const demo = page.locator('.connection-line-demo');
+  const start = page.locator('.connection-line-demo__node--start');
+  const end = page.locator('.connection-line-demo__node--end');
+  await expect(start).toContainText('提交申请');
+  await expect(end).toContainText('审批完成');
+  await expect(page.getByText('连接线自动跟随两个端口，并随容器尺寸重新测量。')).toBeVisible();
+
+  const demoBox = await demo.boundingBox();
+  expect(demoBox?.width).toBeGreaterThan(300);
+  const startBox = await start.boundingBox();
+  const endBox = await end.boundingBox();
+  expect(startBox && endBox).toBeTruthy();
+  expect((startBox?.x ?? 0) + (startBox?.width ?? 0)).toBeLessThan(endBox?.x ?? 0);
+
+  const path = page.locator('.connection-line-demo .mica-connection-line > path');
+  const pathBox = await path.boundingBox();
+  expect(pathBox?.width).toBeGreaterThan(80);
+  expect(pathBox?.height).toBeGreaterThan(20);
+});
+
+test('aligns DataGrid grouped headers and filters with body columns', async ({ page }) => {
+  await page.goto('/#/components/data-grid');
+  const headerCells = page.locator('.demo-block__preview thead tr').nth(1).locator('th');
+  const nameHeader = headerCells.filter({ hasText: '名称' });
+  const ownerHeader = headerCells.filter({ hasText: '负责人' });
+  const groupHeader = page.locator('.demo-block__preview thead .mica-grid__group').filter({
+    hasText: '项目',
+  });
+  const nameFilter = page
+    .getByRole('textbox', { name: 'Filter name' })
+    .locator('xpath=ancestor::th');
+  const nameCell = page.locator('.demo-block__preview tbody td').filter({ hasText: /^Mica UI$/ });
+
+  const [nameHeaderBox, ownerHeaderBox, groupHeaderBox, nameFilterBox, nameCellBox] =
+    await Promise.all([
+      nameHeader.boundingBox(),
+      ownerHeader.boundingBox(),
+      groupHeader.boundingBox(),
+      nameFilter.boundingBox(),
+      nameCell.boundingBox(),
+    ]);
+  expect(
+    nameHeaderBox && ownerHeaderBox && groupHeaderBox && nameFilterBox && nameCellBox,
+  ).toBeTruthy();
+  expect(Math.abs((nameHeaderBox?.x ?? 0) - (groupHeaderBox?.x ?? 0))).toBeLessThanOrEqual(1);
+  expect(
+    Math.abs(
+      (groupHeaderBox?.x ?? 0) +
+        (groupHeaderBox?.width ?? 0) -
+        ((ownerHeaderBox?.x ?? 0) + (ownerHeaderBox?.width ?? 0)),
+    ),
+  ).toBeLessThanOrEqual(1);
+  expect(Math.abs((nameFilterBox?.x ?? 0) - (nameCellBox?.x ?? 0))).toBeLessThanOrEqual(1);
+  expect(Math.abs((nameFilterBox?.width ?? 0) - (nameCellBox?.width ?? 0))).toBeLessThanOrEqual(1);
+});
+
+test('does not render a clipped ellipsis beside the DataGrid detail toggle', async ({ page }) => {
+  await page.goto('/#/components/data-grid');
+  const toggle = page.locator('.mica-grid__detail-toggle').first();
+  await expect(toggle).toHaveCSS('text-overflow', 'clip');
+  await expect(toggle.getByRole('button', { name: 'Expand detail' })).toBeVisible();
+});
+
+test('keeps PropertyGrid group headers visible while collapsing rows', async ({ page }) => {
+  await page.goto('/#/components/property-grid');
+  const group = page.getByRole('button', { name: '外观 (1)' });
+  const value = page.getByRole('cell', { name: 'classic-blue', exact: true });
+  await expect(value).toBeVisible();
+  await group.click();
+  await expect(group).toBeVisible();
+  await expect(group).toHaveAttribute('aria-expanded', 'false');
+  await expect(value).toHaveCount(0);
+  await group.click();
+  await expect(group).toHaveAttribute('aria-expanded', 'true');
+  await expect(value).toBeVisible();
+});
+
+test('keeps inactive tab state alive', async ({ page }) => {
+  await page.goto('/#/themes');
+  await page.getByLabel('主色').fill('#72558d');
+  await page
+    .locator('.workspace-west')
+    .getByRole('button', { name: 'Button 按钮', exact: true })
+    .click();
+  await expect(page.getByRole('heading', { name: 'Button 按钮' })).toBeVisible();
+  await page.getByRole('tab', { name: '主题实验室', exact: true }).click();
+  await expect(page.getByLabel('主色')).toHaveValue('#72558d');
+  await expect(page.getByRole('heading', { name: 'Button 按钮' })).toHaveCount(0);
+});
+
+test('does not expose the changelog documentation', async ({ page }) => {
+  await page.goto('/');
+  await expect(
+    page.locator('.workspace-west').getByRole('button', { name: '更新日志', exact: true }),
+  ).toHaveCount(0);
+  await page.goto('/#/guide/changelog');
+  await expect(page.getByRole('heading', { name: '页面不存在' })).toBeVisible();
+});
+
+test('edits theme tokens and applies a custom theme', async ({ page }) => {
+  await page.goto('/#/themes');
+  await expect(page.getByRole('heading', { name: '主题实验室' })).toBeVisible();
+  await page.getByRole('button', { name: /墨黑 ink-black/ }).click();
+  await page.getByLabel('主色').fill('#72558d');
+  await page.getByRole('button', { name: '应用到全站' }).click();
+  await expect(page.locator('.site-provider')).toHaveAttribute('data-mica-theme', 'custom-brand');
+  await expect(page.getByText('自定义主题已应用到官网')).toBeVisible();
+});
+
+test('renders built-in icons and Lucide integration examples', async ({ page }) => {
+  await page.goto('/#/guide/icons');
+  await expect(page.getByRole('heading', { name: '图标与 Lucide' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '内置图标', exact: true })).toBeVisible();
+  await expect(page.getByPlaceholder('此搜索图标来自 Lucide')).toBeVisible();
+  await expect(page.locator('.icon-demo__provider svg').first()).toBeVisible();
+  await expect(page.getByText('Provider 全局替换内部图标')).toBeVisible();
+});
+
+test('supports mobile documentation navigation', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/#/components/button');
+  await expect(page.getByRole('button', { name: '菜单', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: '菜单', exact: true }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.getByRole('dialog').getByRole('button', { name: '快速开始', exact: true }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: '快速开始', exact: true })).toBeVisible();
+});
+
+test('renders anchor buttons as real links', async ({ page }) => {
+  await page.goto('/#/components/button');
+  const link = page.getByRole('link', { name: '链接按钮', exact: true });
+  await expect(link).toHaveAttribute('href', '#/components/button');
+  await expect(link).toHaveClass(/mica-button--text/);
+});
+
+test('selects radio options in the component documentation', async ({ page }) => {
+  await page.goto('/#/components/radio-button');
+  const classic = page.getByRole('radio', { name: '经典', exact: true });
+  const modern = page.getByRole('radio', { name: '现代', exact: true });
+  await expect(classic).toBeChecked();
+  await modern.click();
+  await expect(modern).toBeChecked();
+  await expect(classic).not.toBeChecked();
+});
+
+test('runs the interactive form documentation', async ({ page }) => {
+  const consoleErrors: string[] = [];
+  page.on('console', (message) => {
+    if (message.type() === 'error') consoleErrors.push(message.text());
+  });
+  await page.goto('/#/components/form');
+  await page.getByRole('button', { name: '提交变更', exact: true }).click();
+  await expect(page.getByRole('alert').filter({ hasText: '姓名为必填项' })).toBeVisible();
+  await page.getByLabel(/姓名/).fill('Ada');
+  await page.getByLabel(/姓名/).press('Tab');
+  await expect(page.getByRole('alert').filter({ hasText: '姓名为必填项' })).toHaveCount(0);
+  await page.getByRole('button', { name: '提交变更', exact: true }).click();
+  await expect(page.getByText('校验通过', { exact: true })).toBeVisible();
+  expect(consoleErrors).toEqual([]);
+});
+
+test('paginates the examples project list and validates password confirmation', async ({
+  page,
+}) => {
+  await page.goto('/#/examples');
+  await expect(page.getByText('Design System', { exact: true })).toBeVisible();
+  await page
+    .locator('.examples-page .mica-pagination')
+    .getByRole('button', { name: '2', exact: true })
+    .click();
+  await expect(page.getByText('Theme Studio', { exact: true })).toBeVisible();
+  await expect(page.getByText('Design System', { exact: true })).toHaveCount(0);
+
+  await page.getByLabel('新密码').fill('password123');
+  await page.getByLabel('确认密码').fill('password456');
+  await page.getByRole('button', { name: '更新密码', exact: true }).click();
+  await expect(page.getByRole('alert').filter({ hasText: '两次输入的密码不一致' })).toBeVisible();
+});
+
+test('shows the exact Form and RadioButton example source', async ({ page }) => {
+  await page.goto('/#/components/form');
+  await page.getByRole('button', { name: '查看代码', exact: true }).click();
+  const formSource = await page
+    .locator('.demo-block .mica-code-block pre:visible')
+    .last()
+    .innerText();
+  expect(formSource).toContain("initialValues={{ name: '', email: '', permissions: ['read'] }}");
+  expect(formSource).toContain('<FormField name="email"');
+  expect(formSource).toContain('<Button type="submit"');
+
+  await page.goto('/#/components/radio-button');
+  await page.getByRole('button', { name: '查看代码', exact: true }).click();
+  const radioSource = await page
+    .locator('.demo-block .mica-code-block pre:visible')
+    .last()
+    .innerText();
+  expect(radioSource).toContain('value="classic"');
+  expect(radioSource).toContain('value="modern"');
+  expect(radioSource).toContain('defaultChecked');
+});
+
+test('opens and maximizes the desktop window documentation', async ({ page }) => {
+  await page.goto('/#/components/window');
+  await page.getByRole('button', { name: '打开 Window', exact: true }).click();
+  await expect(page.getByRole('dialog', { name: '属性检查器' })).toBeVisible();
+  await expect(page.locator('.mica-window__header')).toHaveCSS('color', 'rgb(255, 255, 255)');
+  await page.getByRole('button', { name: '最大化', exact: true }).click();
+  await expect(page.getByRole('dialog', { name: '属性检查器' })).toHaveAttribute(
+    'data-window-state',
+    'maximized',
+  );
+  await page.getByRole('button', { name: '还原', exact: true }).click();
+  await expect(page.getByRole('dialog', { name: '属性检查器' })).toHaveAttribute(
+    'data-window-state',
+    'normal',
+  );
+});
+
+test('uses TextArea and CodeBlock in the documentation', async ({ page }) => {
+  await page.goto('/#/components/textarea');
+  const textarea = page.getByPlaceholder('请输入多行说明');
+  await textarea.fill('多行内容');
+  await expect(page.getByText('4 / 200')).toBeVisible();
+
+  await page.goto('/#/components/code-block');
+  await page.getByRole('button', { name: '复制', exact: true }).click();
+  await expect(page.getByRole('button', { name: '已复制', exact: true })).toBeVisible();
+});
+
+for (const doc of componentDocs) {
+  test(`renders ${doc.slug} demo and its exact source`, async ({ page }) => {
+    const pageErrors: string[] = [];
+    page.on('pageerror', (error) => pageErrors.push(error.message));
+    await page.goto(`/#/components/${doc.slug}`);
+    await expect(page.getByRole('heading', { name: doc.title, exact: true })).toBeVisible();
+    await page.getByRole('button', { name: '查看代码', exact: true }).click();
+    const source = await page
+      .locator('.demo-block .mica-code-block pre:visible')
+      .last()
+      .innerText();
+    expect(source).toContain('export default function');
+    expect(source).toContain('@gacfox/mica-ui');
+    expect(pageErrors).toEqual([]);
+  });
+}
