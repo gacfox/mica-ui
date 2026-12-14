@@ -18,16 +18,40 @@ test('renders the classic workspace and switches all three themes', async ({ pag
     await expect(group).toHaveAttribute('aria-expanded', 'true');
   }
 
+  await expect(page.locator('.site-header').getByRole('combobox')).toHaveCount(0);
   for (const [label, theme] of [
     ['经典蓝', 'classic-blue'],
     ['石板灰', 'slate-gray'],
     ['墨黑', 'ink-black'],
   ] as const) {
-    await page.getByRole('combobox', { name: '官网主题' }).click();
-    await page.getByRole('option', { name: label, exact: true }).click();
+    const swatch = page
+      .locator('.workspace-status')
+      .getByRole('button', { name: label, exact: true });
+    await swatch.click();
+    await expect(swatch).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('.site-provider')).toHaveAttribute('data-mica-theme', theme);
     await expect(page).toHaveScreenshot(`home-${theme}.png`, { fullPage: true });
   }
+});
+
+test('fills the sidebar search box and keeps spacing above the navigation tree', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const navigation = page.locator('.workspace-west .site-navigation');
+  const search = navigation.locator('> .mica-input-wrapper');
+  const tree = navigation.locator('.mica-side-menu .mica-tree');
+  const [navBox, searchBox, treeBox] = await Promise.all([
+    navigation.boundingBox(),
+    search.boundingBox(),
+    tree.boundingBox(),
+  ]);
+  expect(navBox && searchBox && treeBox).toBeTruthy();
+  expect(searchBox?.x ?? 0).toBeCloseTo((navBox?.x ?? 0) + 8, 0);
+  expect(
+    (navBox?.x ?? 0) + (navBox?.width ?? 0) - ((searchBox?.x ?? 0) + (searchBox?.width ?? 0)),
+  ).toBeCloseTo(8, 0);
+  expect((treeBox?.y ?? 0) - ((searchBox?.y ?? 0) + (searchBox?.height ?? 0))).toBeCloseTo(10, 0);
 });
 
 test('does not render splitters in the fixed documentation workspace', async ({ page }) => {
@@ -76,11 +100,16 @@ test('opens, activates, deduplicates and closes center tabs', async ({ page }) =
   await expect(page.getByRole('heading', { name: '快速开始', exact: true })).toBeVisible();
   await expect(page.locator('.workspace-tabs > .mica-tabs__bar').getByRole('tab')).toHaveCount(2);
 
-  const search = page.getByRole('textbox', { name: '全站搜索' });
+  await expect(page.getByRole('textbox', { name: '全站搜索' })).toHaveCount(0);
+  const search = page.getByRole('textbox', { name: '搜索组件' });
   await search.fill('DataGrid');
-  await search.press('Enter');
+  await page
+    .locator('.workspace-west')
+    .getByRole('button', { name: 'DataGrid 数据表格', exact: true })
+    .click();
   await expect(page).toHaveURL(/#\/components\/data-grid$/);
   await expect(page.getByRole('heading', { name: 'DataGrid 数据表格' })).toBeVisible();
+  await search.fill('');
 
   await page
     .locator('.workspace-west')

@@ -51,7 +51,7 @@ export const MaskedBox = forwardRef<HTMLInputElement, MaskedBoxProps>(function M
   ref,
 ) {
   const field = useContext(FieldBindingContext);
-  const external = value !== undefined ? value : (field ? String(field.value ?? '') : undefined);
+  const external = value !== undefined ? value : field ? String(field.value ?? '') : undefined;
   const [current, setCurrent] = useControllableState({ value: external, defaultValue });
   return (
     <TextBox

@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   Button,
-  ComboBox,
   Dialog,
   FolderIcon,
   HomeIcon,
@@ -46,6 +45,12 @@ interface WorkspaceTab {
 }
 
 const homeTab: WorkspaceTab = { path: '/', title: '首页', closable: false };
+
+const themeSwatches: Array<{ name: BuiltInThemeName; label: string; color: string }> = [
+  { name: 'classic-blue', label: '经典蓝', color: '#3986bd' },
+  { name: 'slate-gray', label: '石板灰', color: '#647c87' },
+  { name: 'ink-black', label: '墨黑', color: '#1d2c35' },
+];
 
 function documentTab(path: string): WorkspaceTab {
   if (path === '/') return homeTab;
@@ -162,7 +167,6 @@ export default function App() {
     return current.path === '/' ? [homeTab] : [homeTab, current];
   });
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [headerQuery, setHeaderQuery] = useState('');
 
   useEffect(() => {
     const current = documentTab(path);
@@ -210,41 +214,8 @@ export default function App() {
                 </a>
                 <span className="workspace-north__divider" />
                 <span className="workspace-north__caption">经典桌面式 React 组件库</span>
+                <span className="workspace-version">v0.1.0</span>
                 <div className="site-header__actions">
-                  <SearchBox
-                    value={headerQuery}
-                    onChange={setHeaderQuery}
-                    onSearch={(query) => {
-                      if (!query.trim()) return;
-                      const match = componentDocs.find((doc) =>
-                        `${doc.title} ${doc.slug}`.toLowerCase().includes(query.toLowerCase()),
-                      );
-                      if (match) {
-                        navigate(`/components/${match.slug}`);
-                        setHeaderQuery('');
-                      }
-                    }}
-                    placeholder="搜索组件…"
-                    aria-label="全站搜索"
-                  />
-                  <ComboBox
-                    aria-label="官网主题"
-                    value={typeof theme === 'string' ? theme : theme.name}
-                    filterable={false}
-                    options={(Object.keys(builtInThemes) as BuiltInThemeName[]).map((name) => ({
-                      value: name,
-                      label:
-                        name === 'classic-blue'
-                          ? '经典蓝'
-                          : name === 'slate-gray'
-                            ? '石板灰'
-                            : '墨黑',
-                    }))}
-                    onChange={(value) => {
-                      if (typeof value === 'string' && value in builtInThemes)
-                        setTheme(value as BuiltInThemeName);
-                    }}
-                  />
                   <Button
                     className="site-mobile-trigger"
                     variant="text"
@@ -252,7 +223,6 @@ export default function App() {
                   >
                     菜单
                   </Button>
-                  <span className="workspace-version">v0.1.0</span>
                 </div>
               </header>
             </LayoutPanel>
@@ -305,8 +275,25 @@ export default function App() {
                 {path === '/' ? '工作台首页' : documentTab(path).title}
                 <code>{path}</code>
               </span>
-              <span>{tabs.length - 1} 个文档页签</span>
-              <span>{typeof theme === 'string' ? theme : theme.name}</span>
+              <span className="workspace-status__tabs-count">{tabs.length - 1} 个文档页签</span>
+              <div className="workspace-status__themes" role="group" aria-label="主题选择">
+                {themeSwatches.map((item) => {
+                  const activeTheme = typeof theme === 'string' ? theme : theme.name;
+                  const selected = activeTheme === item.name;
+                  return (
+                    <button
+                      key={item.name}
+                      type="button"
+                      className="workspace-status__swatch"
+                      style={{ backgroundColor: item.color }}
+                      aria-label={item.label}
+                      aria-pressed={selected}
+                      title={item.label}
+                      onClick={() => setTheme(item.name)}
+                    />
+                  );
+                })}
+              </div>
             </LayoutPanel>
           </Layout>
 

@@ -38,7 +38,7 @@ export function TagBox({
   ...props
 }: TagBoxProps) {
   const field = useContext(FieldBindingContext);
-  const external = value !== undefined ? value : (field ? (field.value as ComboValue[]) : undefined);
+  const external = value !== undefined ? value : field ? (field.value as ComboValue[]) : undefined;
   const [selected, setSelected] = useControllableState({ value: external, defaultValue });
   function update(nextValues: ComboValue[]) {
     const next = maxTags === undefined ? nextValues : nextValues.slice(0, maxTags);

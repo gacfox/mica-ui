@@ -37,7 +37,8 @@ export function Rate({
   ...props
 }: RateProps) {
   const field = useContext(FieldBindingContext);
-  const external = value !== undefined ? value : (field?.value != null ? Number(field.value) : undefined);
+  const external =
+    value !== undefined ? value : field?.value != null ? Number(field.value) : undefined;
   const [current, setCurrent] = useControllableState({
     value: external,
     defaultValue,

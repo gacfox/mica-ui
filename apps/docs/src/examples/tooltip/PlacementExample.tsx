@@ -17,20 +17,11 @@ export default function PlacementExample() {
       <Tooltip content="右侧提示" position="right">
         <Button>右侧</Button>
       </Tooltip>
-      <Tooltip
-        content="鼠标跟随模式"
-        trackMouse
-        showDelay={200}
-        hideDelay={100}
-      >
+      <Tooltip content="鼠标跟随模式" trackMouse showDelay={200} hideDelay={100}>
         <Button>跟随</Button>
       </Tooltip>
       <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-        <Tooltip
-          content="受控显隐"
-          open={controlledOpen}
-          onOpenChange={setControlledOpen}
-        >
+        <Tooltip content="受控显隐" open={controlledOpen} onOpenChange={setControlledOpen}>
           <Button onClick={() => setControlledOpen(!controlledOpen)}>
             {controlledOpen ? '隐藏' : '显示'}
           </Button>

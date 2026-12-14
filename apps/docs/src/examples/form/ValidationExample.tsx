@@ -1,12 +1,5 @@
 import { useState } from 'react';
-import {
-  Button,
-  Form,
-  FormField,
-  PasswordBox,
-  TextBox,
-  useToast,
-} from '@gacfox/mica-ui';
+import { Button, Form, FormField, PasswordBox, TextBox, useToast } from '@gacfox/mica-ui';
 
 export default function ValidationExample() {
   const toast = useToast();

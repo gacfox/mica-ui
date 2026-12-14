@@ -115,32 +115,16 @@ body {
   margin-left: auto;
 }
 
-.site-header__actions > .mica-combo:first-of-type {
-  width: 220px;
-}
-
-.site-header__actions > .mica-combo:last-of-type {
-  width: 108px;
-}
-
-.site-header__actions .mica-input__search {
-  width: 29px;
-  padding: 0;
-  justify-content: center;
-}
-
-.site-header__actions .mica-input__search span {
-  display: none;
-}
-
 .site-header__actions .mica-button--text {
   color: #fff;
 }
 
 .workspace-version {
   padding-left: 8px;
+  border-left: 1px solid rgb(255 255 255 / 25%);
   color: rgb(255 255 255 / 75%);
   font-size: 11px;
+  line-height: 1.2;
 }
 
 .site-mobile-trigger {
@@ -152,12 +136,12 @@ body {
 }
 
 .site-navigation {
-  padding: 8px 6px 20px;
+  padding: 8px 8px 20px;
 }
 
-.site-navigation > .mica-combo {
+.site-navigation > .mica-input-wrapper {
   width: 100%;
-  margin-bottom: 7px;
+  margin-bottom: 10px;
 }
 
 .site-navigation .mica-input__search {
@@ -267,6 +251,37 @@ body {
   overflow: hidden;
   color: var(--mica-text-muted-color);
   text-overflow: ellipsis;
+}
+
+.workspace-status__themes {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: 4px;
+}
+
+.workspace-status__swatch {
+  width: 14px;
+  height: 14px;
+  padding: 0;
+  border: 1px solid rgb(0 0 0 / 35%);
+  border-radius: 1px;
+  box-shadow: inset 0 1px rgb(255 255 255 / 25%);
+  cursor: pointer;
+}
+
+.workspace-status__swatch:hover {
+  border-color: var(--mica-primary-active-color);
+}
+
+.workspace-status__swatch[aria-pressed='true'] {
+  outline: 1px solid var(--mica-primary-color);
+  outline-offset: 1px;
+}
+
+.workspace-status__swatch:focus-visible {
+  outline: 2px solid var(--mica-focus-ring-color);
+  outline-offset: 2px;
 }
 
 /* Home */
@@ -1004,10 +1019,6 @@ body {
     display: inline-flex;
   }
 
-  .site-header__actions > .mica-combo:first-of-type {
-    display: none;
-  }
-
   .theme-lab {
     grid-template-columns: 1fr;
   }
@@ -1020,7 +1031,7 @@ body {
 @media (max-width: 600px) {
   .workspace-north__divider,
   .workspace-version,
-  .workspace-status > span:nth-child(3) {
+  .workspace-status__tabs-count {
     display: none;
   }
 
@@ -1030,10 +1041,6 @@ body {
 
   .site-logo strong {
     font-size: 17px;
-  }
-
-  .site-header__actions > .mica-combo:last-of-type {
-    width: 100px;
   }
 
   .home-page {

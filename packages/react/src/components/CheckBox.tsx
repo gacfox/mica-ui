@@ -32,7 +32,7 @@ export const CheckBox = forwardRef<HTMLInputElement, CheckBoxProps>(function Che
   const fieldContext = useContext(FieldBindingContext);
   const field = bindToForm ? fieldContext : null;
   const [current, setCurrent] = useControllableState({
-    value: checked !== undefined ? checked : (field ? Boolean(field.value) : undefined),
+    value: checked !== undefined ? checked : field ? Boolean(field.value) : undefined,
     defaultValue: defaultChecked,
   });
   return (
