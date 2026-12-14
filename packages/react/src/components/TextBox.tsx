@@ -73,7 +73,9 @@ export const TextBox = forwardRef<HTMLInputElement, TextBoxProps>(function TextB
       )}
       style={wrapperStyle}
     >
-      {addonBefore != null && <span className="mica-input__addon">{addonBefore}</span>}
+      {addonBefore != null && (
+        <span className="mica-input__addon mica-input__addon--before">{addonBefore}</span>
+      )}
       {icon != null && <span className="mica-input__icon">{icon}</span>}
       <input
         {...props}
@@ -109,7 +111,9 @@ export const TextBox = forwardRef<HTMLInputElement, TextBoxProps>(function TextB
           <CloseIcon size={13} />
         </button>
       )}
-      {addonAfter != null && <span className="mica-input__addon">{addonAfter}</span>}
+      {addonAfter != null && (
+        <span className="mica-input__addon mica-input__addon--after">{addonAfter}</span>
+      )}
     </span>
   );
 });

@@ -300,21 +300,17 @@ test('paginates the examples project list and validates password confirmation', 
 
 test('shows the exact Form and RadioButton example source', async ({ page }) => {
   await page.goto('/#/components/form');
-  await page.getByRole('button', { name: '查看代码', exact: true }).click();
-  const formSource = await page
-    .locator('.demo-block .mica-code-block pre:visible')
-    .last()
-    .innerText();
+  const formDemo = page.locator('.demo-block').first();
+  await formDemo.getByRole('button', { name: '查看代码', exact: true }).click();
+  const formSource = await formDemo.locator('.mica-code-block pre:visible').innerText();
   expect(formSource).toContain("initialValues={{ name: '', email: '', permissions: ['read'] }}");
   expect(formSource).toContain('<FormField name="email"');
   expect(formSource).toContain('<Button type="submit"');
 
   await page.goto('/#/components/radio-button');
-  await page.getByRole('button', { name: '查看代码', exact: true }).click();
-  const radioSource = await page
-    .locator('.demo-block .mica-code-block pre:visible')
-    .last()
-    .innerText();
+  const radioDemo = page.locator('.demo-block').first();
+  await radioDemo.getByRole('button', { name: '查看代码', exact: true }).click();
+  const radioSource = await radioDemo.locator('.mica-code-block pre:visible').innerText();
   expect(radioSource).toContain('value="classic"');
   expect(radioSource).toContain('value="modern"');
   expect(radioSource).toContain('defaultChecked');
@@ -337,6 +333,61 @@ test('opens and maximizes the desktop window documentation', async ({ page }) =>
   );
 });
 
+test('pads TextBox addons away from the field borders', async ({ page }) => {
+  await page.goto('/#/components/text-box');
+  const before = page.locator('.mica-input__addon--before').first();
+  const after = page.locator('.mica-input__addon--after').first();
+  await expect(before).toBeVisible();
+  await expect(after).toBeVisible();
+  await expect(before).toHaveCSS('padding-left', '7px');
+  await expect(after).toHaveCSS('padding-right', '7px');
+});
+
+test('keeps interactive addons flush with the field border', async ({ page }) => {
+  await page.goto('/#/components/search-box');
+  const searchWrapper = page.locator('.demo-block').first().locator('.mica-input-wrapper');
+  const category = searchWrapper.locator('.mica-search__category');
+  const searchButton = searchWrapper.locator('.mica-input__search');
+  const [searchBox, categoryBox, searchButtonBox] = await Promise.all([
+    searchWrapper.boundingBox(),
+    category.boundingBox(),
+    searchButton.boundingBox(),
+  ]);
+  expect(searchBox && categoryBox && searchButtonBox).toBeTruthy();
+  expect(Math.abs((categoryBox?.x ?? 0) - (searchBox?.x ?? 0))).toBeLessThanOrEqual(2);
+  expect(
+    Math.abs(
+      (searchBox?.x ?? 0) +
+        (searchBox?.width ?? 0) -
+        ((searchButtonBox?.x ?? 0) + (searchButtonBox?.width ?? 0)),
+    ),
+  ).toBeLessThanOrEqual(2);
+
+  await page.goto('/#/components/combo-box');
+  const comboWrapper = page.locator('.demo-block').first().locator('.mica-input-wrapper');
+  const comboArrow = comboWrapper.locator('.mica-combo__arrow');
+  const [comboBox, comboArrowBox] = await Promise.all([
+    comboWrapper.boundingBox(),
+    comboArrow.boundingBox(),
+  ]);
+  expect(comboBox && comboArrowBox).toBeTruthy();
+  expect(
+    Math.abs(
+      (comboBox?.x ?? 0) +
+        (comboBox?.width ?? 0) -
+        ((comboArrowBox?.x ?? 0) + (comboArrowBox?.width ?? 0)),
+    ),
+  ).toBeLessThanOrEqual(2);
+
+  await page.goto('/#/components/number-box');
+  const numberWrapper = page.locator('.demo-block').first().locator('.mica-input-wrapper');
+  const numberAddon = numberWrapper.locator('.mica-input__addon--before');
+  const numberAffix = numberWrapper.locator('.mica-number__affix');
+  await expect(numberAddon).toHaveCSS('padding-left', '7px');
+  await expect(numberWrapper.locator('.mica-input')).toHaveCSS('padding-left', '3px');
+  await expect(numberAffix).toHaveCSS('padding-right', '4px');
+});
+
 test('uses TextArea and CodeBlock in the documentation', async ({ page }) => {
   await page.goto('/#/components/textarea');
   const textarea = page.getByPlaceholder('请输入多行说明');
@@ -354,11 +405,9 @@ for (const doc of componentDocs) {
     page.on('pageerror', (error) => pageErrors.push(error.message));
     await page.goto(`/#/components/${doc.slug}`);
     await expect(page.getByRole('heading', { name: doc.title, exact: true })).toBeVisible();
-    await page.getByRole('button', { name: '查看代码', exact: true }).click();
-    const source = await page
-      .locator('.demo-block .mica-code-block pre:visible')
-      .last()
-      .innerText();
+    const demo = page.locator('.demo-block').first();
+    await demo.getByRole('button', { name: '查看代码', exact: true }).click();
+    const source = await demo.locator('.mica-code-block pre:visible').innerText();
     expect(source).toContain('export default function');
     expect(source).toContain('@gacfox/mica-ui');
     expect(pageErrors).toEqual([]);

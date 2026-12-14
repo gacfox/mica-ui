@@ -317,6 +317,43 @@
   display: inline-flex;
   height: 100%;
   align-items: center;
+  white-space: nowrap;
+}
+
+.mica-input__addon--before:not(:has(button)) {
+  padding-left: 7px;
+}
+
+.mica-input__addon--after:not(:has(button)) {
+  padding-right: 7px;
+}
+
+/* 含按钮的 addon 需要贴边，由按钮自身处理圆角和负边距 */
+.mica-input__addon:has(button) {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+/* 数字框前后缀：外侧由 addon 控制，内侧统一为 7px */
+.mica-input-wrapper:has(.mica-number__affix) .mica-input {
+  padding-left: 3px;
+  padding-right: 3px;
+}
+
+.mica-input__addon--before > .mica-number__affix {
+  padding-right: 4px;
+}
+
+.mica-input__addon--before > .mica-number__affix:first-child {
+  padding-left: 0;
+}
+
+.mica-input__addon--after > .mica-number__affix {
+  padding-left: 4px;
+}
+
+.mica-input__addon--after > .mica-number__affix:last-child {
+  padding-right: 0;
 }
 
 .mica-input__action {
