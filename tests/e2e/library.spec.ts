@@ -30,23 +30,45 @@ test('renders the classic workspace and switches all three themes', async ({ pag
   }
 });
 
-test('keeps workspace splitters inside the center workspace rows', async ({ page }) => {
+test('does not render splitters in the fixed documentation workspace', async ({ page }) => {
   await page.goto('/');
-  const north = page.locator('.workspace-layout .mica-layout__panel--north');
-  const south = page.locator('.workspace-layout .mica-layout__panel--south');
-  const splitter = page.getByRole('separator', { name: 'Resize west panel' });
-  const [northBox, southBox, splitterBox] = await Promise.all([
+  await expect(page.locator('.workspace-layout .mica-layout__splitter')).toHaveCount(0);
+});
+
+test('keeps Layout splitters inside the panel rows and resizes on drag', async ({ page }) => {
+  await page.goto('/#/components/layout');
+  const demo = page.locator('.demo-block').first();
+  const north = demo.locator('.mica-layout__panel--north');
+  const south = demo.locator('.mica-layout__panel--south');
+  const west = demo.locator('.mica-layout__panel--west');
+  const splitter = demo.getByRole('separator', { name: 'Resize west panel' });
+  const [northBox, southBox, splitterBox, westBefore] = await Promise.all([
     north.boundingBox(),
     south.boundingBox(),
     splitter.boundingBox(),
+    west.boundingBox(),
   ]);
-  expect(northBox && southBox && splitterBox).toBeTruthy();
+  expect(northBox && southBox && splitterBox && westBefore).toBeTruthy();
   expect(splitterBox?.y ?? 0).toBeGreaterThanOrEqual(
     (northBox?.y ?? 0) + (northBox?.height ?? 0) - 1,
   );
   expect((splitterBox?.y ?? 0) + (splitterBox?.height ?? 0)).toBeLessThanOrEqual(
     (southBox?.y ?? 0) + 1,
   );
+
+  await page.mouse.move(
+    (splitterBox?.x ?? 0) + (splitterBox?.width ?? 0) / 2,
+    (splitterBox?.y ?? 0) + (splitterBox?.height ?? 0) / 2,
+  );
+  await page.mouse.down();
+  await page.mouse.move(
+    (splitterBox?.x ?? 0) + 60,
+    (splitterBox?.y ?? 0) + (splitterBox?.height ?? 0) / 2,
+    { steps: 5 },
+  );
+  await page.mouse.up();
+  const westAfter = await west.boundingBox();
+  expect(westAfter?.width ?? 0).toBeGreaterThan((westBefore?.width ?? 0) + 30);
 });
 
 test('opens, activates, deduplicates and closes center tabs', async ({ page }) => {

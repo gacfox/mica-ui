@@ -129,11 +129,16 @@ export const componentDocs: ComponentDoc[] = [
 
     [
       p('region', 'LayoutRegion', 'LayoutPanel 所在区域'),
-      p('size', 'number | string', '区域尺寸'),
+      p('size', 'number | string', '区域初始尺寸；拖拽后由内部尺寸状态接管'),
       p('minSize', 'number', '拖拽最小尺寸'),
       p('maxSize', 'number', '拖拽最大尺寸'),
       p('collapsible', 'boolean', '显示折叠按钮', 'false'),
       p('collapsedSize', 'number', '折叠后的轨道尺寸', '30'),
+      p('resizable', 'boolean', '允许拖拽调整该面板', 'true'),
+      p('onSizeChange', '(size: number) => void', '面板尺寸变化回调'),
+      p('Layout resizable', 'boolean', '全局启用或禁用分隔条拖拽', 'true'),
+      p('Layout gutterSize', 'number', '分隔条命中区域宽度', '5'),
+      p('Layout onPanelResize', '(region, size) => void', '任意面板尺寸变化回调'),
     ],
   ),
   doc(

@@ -117,7 +117,8 @@ export function Layout({
     panel: ReactElement<LayoutPanelProps> | undefined,
   ): number | string | undefined => {
     if (!panel) return undefined;
-    return panel.props.size ?? sizes[panel.props.region];
+    // 拖拽后的内部尺寸优先；size 作为初始尺寸使用
+    return sizes[panel.props.region] ?? panel.props.size;
   };
   const isCollapsed = (panel: ReactElement<LayoutPanelProps> | undefined): boolean => {
     if (!panel) return false;
@@ -201,7 +202,7 @@ export function Layout({
     const horizontal = start.region === 'west' || start.region === 'east';
     const current = horizontal ? event.clientX : event.clientY;
     const delta = (current - start.start) * start.direction;
-    const min = start.panel.minSize ?? 72;
+    const min = start.panel.minSize ?? (horizontal ? 72 : 24);
     const max = start.panel.maxSize ?? Number.POSITIVE_INFINITY;
     const size = Math.round(clamp(start.size + delta, min, max));
     const panel = get(start.region);
@@ -221,7 +222,9 @@ export function Layout({
   ) {
     const region = panel.props.region;
     const horizontal = region === 'west' || region === 'east';
+    const canResize = resizable && panel.props.resizable !== false;
     if (
+      !canResize ||
       (horizontal && !['ArrowLeft', 'ArrowRight'].includes(event.key)) ||
       (!horizontal && !['ArrowUp', 'ArrowDown'].includes(event.key))
     ) {
@@ -240,7 +243,7 @@ export function Layout({
     }
     const direction = event.key === 'ArrowRight' || event.key === 'ArrowDown' ? 1 : -1;
     const delta = direction * (region === 'west' || region === 'north' ? 10 : -10);
-    const min = panel.props.minSize ?? 72;
+    const min = panel.props.minSize ?? (horizontal ? 72 : 24);
     const max = panel.props.maxSize ?? Number.POSITIVE_INFINITY;
     const size = measure(region, horizontal ? 'x' : 'y');
     applySize(panel, Math.round(clamp(size + delta, min, max)));
@@ -250,6 +253,9 @@ export function Layout({
     const region = panel.props.region;
     if (!['west', 'east', 'north', 'south'].includes(region)) return null;
     const horizontal = region === 'west' || region === 'east';
+    const canResize = resizable && panel.props.resizable !== false;
+    // 既不可拖拽也不可折叠时，不渲染分隔条，避免误导性的拖拽光标
+    if (!canResize && !panel.props.collapsible) return null;
     const currentCollapsed = isCollapsed(panel);
     const currentSize = currentCollapsed
       ? `${panel.props.collapsedSize ?? 30}px`
@@ -291,6 +297,7 @@ export function Layout({
         role="separator"
         aria-orientation={horizontal ? 'vertical' : 'horizontal'}
         aria-label={`Resize ${region} panel`}
+        aria-disabled={canResize ? undefined : true}
         aria-valuenow={
           currentCollapsed ? 0 : Number.parseInt(trackSize(panel, region as 'north'), 10)
         }
@@ -301,6 +308,7 @@ export function Layout({
           'mica-layout__splitter',
           `mica-layout__splitter--${region}`,
           currentCollapsed && 'is-collapsed',
+          !canResize && 'is-static',
         )}
         style={position}
         onPointerDown={(event) => beginDrag(event, panel)}

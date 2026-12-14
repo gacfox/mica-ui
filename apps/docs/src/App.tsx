@@ -195,7 +195,7 @@ export default function App() {
           <a className="skip-link" href="#main-content">
             跳到正文
           </a>
-          <Layout className="workspace-layout">
+          <Layout className="workspace-layout" resizable={false}>
             <LayoutPanel
               region="north"
               size={52}

@@ -1420,8 +1420,12 @@
   cursor: row-resize;
 }
 
-.mica-layout__splitter:hover::after,
-.mica-layout__splitter:focus-visible::after {
+.mica-layout__splitter.is-static {
+  cursor: default;
+}
+
+.mica-layout__splitter:not(.is-static):hover::after,
+.mica-layout__splitter:not(.is-static):focus-visible::after {
   background: var(--mica-primary-color);
 }
 
