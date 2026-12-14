@@ -138,6 +138,31 @@ test('centers the vertical timeline line under its dots', async ({ page }) => {
   expect(Math.max(...offsets)).toBeLessThanOrEqual(1);
 });
 
+test('aligns timeline dots with text centers across normal, active and pending items', async ({
+  page,
+}) => {
+  await page.goto('/#/components/timeline');
+  const offsets = await page
+    .locator('.mica-timeline--vertical .mica-timeline__item')
+    .evaluateAll((items) =>
+      items.map((item) => {
+        const dot = item.querySelector('.mica-timeline__dot')?.getBoundingClientRect();
+        const content = item.querySelector('.mica-timeline__content');
+        if (!dot || !content) return null;
+        const target = item.querySelector('.mica-timeline__heading strong') ?? content.firstChild;
+        if (!target) return null;
+        const range = document.createRange();
+        range.selectNode(target);
+        const text = range.getBoundingClientRect();
+        return Math.abs(dot.top + dot.height / 2 - (text.top + text.height / 2));
+      }),
+    );
+  expect(offsets.length).toBeGreaterThan(0);
+  for (const offset of offsets) {
+    if (offset !== null) expect(offset).toBeLessThanOrEqual(1);
+  }
+});
+
 test('renders coarse slider ticks aligned with the rail', async ({ page }) => {
   await page.goto('/#/components/slider');
   const demo = page.locator('.demo-block').first();

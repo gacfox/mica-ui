@@ -2629,13 +2629,14 @@
   flex: none;
   align-items: flex-start;
   justify-content: center;
-  padding-top: 5px;
+  padding-top: 7px;
 }
 
 .mica-timeline--vertical .mica-timeline__rail {
   width: 22px;
   flex-direction: column;
   align-items: center;
+  justify-content: flex-start;
 }
 
 .mica-timeline--horizontal .mica-timeline__rail {
@@ -2647,8 +2648,8 @@
   z-index: 1;
   display: grid;
   place-items: center;
-  width: 10px;
-  height: 10px;
+  width: 12px;
+  height: 12px;
   border: 2px solid var(--mica-surface-color);
   border-radius: 50%;
   background: var(--mica-timeline-color);
@@ -2656,8 +2657,7 @@
 }
 
 .mica-timeline__item.is-active .mica-timeline__dot {
-  width: 14px;
-  height: 14px;
+  transform: scale(1.25);
 }
 
 .mica-timeline__line {
@@ -2668,7 +2668,7 @@
 .mica-timeline--vertical .mica-timeline__line {
   width: 1px;
   min-height: 24px;
-  margin: 3px 0;
+  margin: 3px 0 -5px;
 }
 
 .mica-timeline--horizontal .mica-timeline__line {
@@ -2698,6 +2698,7 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 12px;
+  line-height: 20px;
 }
 
 .mica-timeline__heading time {
