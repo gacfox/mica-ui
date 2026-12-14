@@ -59,6 +59,8 @@ export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(function Drawer(
       {...props}
       ref={ref}
       dialogMode
+      maximizable={false}
+      minimizable={false}
       draggable={false}
       resizable={false}
       modal={modal}
