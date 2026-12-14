@@ -343,6 +343,13 @@ test('pads TextBox addons away from the field borders', async ({ page }) => {
   await expect(after).toHaveCSS('padding-right', '7px');
 });
 
+test('does not render a vertical scrollbar in horizontal tabs', async ({ page }) => {
+  await page.goto('/#/components/tabs');
+  const scroller = page.locator('.demo-block').first().locator('.mica-tabs__scroller');
+  await expect(scroller).toHaveCSS('overflow-x', 'auto');
+  await expect(scroller).toHaveCSS('overflow-y', 'hidden');
+});
+
 test('keeps interactive addons flush with the field border', async ({ page }) => {
   await page.goto('/#/components/search-box');
   const searchWrapper = page.locator('.demo-block').first().locator('.mica-input-wrapper');
