@@ -55,7 +55,7 @@ export default function HomePage() {
             <div className="home-welcome__mark">M</div>
             <div>
               <h1>Mica UI 组件库</h1>
-              <p>复古外表，现代内核。一套受早期 EasyUI 启发的通用 React 组件库。</p>
+              <p>复古外表，现代内核。一套经典风格的通用 React 组件库。</p>
               <div className="home-actions">
                 <Button variant="primary" onClick={() => navigate('/guide/getting-started')}>
                   快速开始
