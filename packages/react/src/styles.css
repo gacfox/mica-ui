@@ -2120,6 +2120,7 @@
 
 .mica-slider input {
   position: absolute;
+  z-index: 1;
   left: 0;
   width: 100%;
   height: 18px;
@@ -2169,7 +2170,7 @@
 
 .mica-slider__ticks {
   position: absolute;
-  top: calc(50% + 4px);
+  top: calc(50% + 9px);
   right: 0;
   left: 0;
   height: 12px;

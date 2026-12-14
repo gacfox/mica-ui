@@ -151,6 +151,7 @@ test('renders coarse slider ticks aligned with the rail', async ({ page }) => {
   expect(railBox && ticksBox).toBeTruthy();
   expect(Math.abs((railBox?.x ?? 0) - (ticksBox?.x ?? 0))).toBeLessThanOrEqual(1);
   expect(Math.abs((railBox?.width ?? 0) - (ticksBox?.width ?? 0))).toBeLessThanOrEqual(1);
+  expect(ticksBox?.y ?? 0).toBeGreaterThanOrEqual((railBox?.y ?? 0) + 17);
 });
 
 test('renders a visible ConnectionLine workflow between two ports', async ({ page }) => {
