@@ -35,7 +35,7 @@ export const TimeSpinner = forwardRef<HTMLInputElement, TimeSpinnerProps>(functi
   ref,
 ) {
   const field = useContext(FieldBindingContext);
-  const external = value ?? (field?.value != null ? String(field.value) : undefined);
+  const external = value !== undefined ? value : (field?.value != null ? String(field.value) : undefined);
   const [current, setCurrent] = useControllableState({ value: external, defaultValue });
   const [text, setText] = useState(current);
   useEffect(() => {

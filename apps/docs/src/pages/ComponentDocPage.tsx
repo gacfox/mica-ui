@@ -1,7 +1,7 @@
 import { Button } from '@gacfox/mica-ui';
 import { ApiTable, DemoBlock, PageHeader } from '../docs-ui';
 import { componentDocs, getComponentDoc } from '../content/componentDocs';
-import { getComponentExample } from '../examples/registry';
+import { getComponentExample, getComponentSubExamples } from '../examples/registry';
 import { navigate } from '../router';
 
 export default function ComponentDocPage({ slug }: { slug: string }) {
@@ -9,6 +9,7 @@ export default function ComponentDocPage({ slug }: { slug: string }) {
   if (!doc) return <NotFound />;
   const example = getComponentExample(slug);
   const Example = example.Component;
+  const subExamples = getComponentSubExamples(slug);
   const index = componentDocs.indexOf(doc);
   const previous = componentDocs[index - 1];
   const next = componentDocs[index + 1];
@@ -18,6 +19,11 @@ export default function ComponentDocPage({ slug }: { slug: string }) {
       <DemoBlock code={example.code}>
         <Example />
       </DemoBlock>
+      {subExamples?.map((sub) => (
+        <DemoBlock key={sub.title} title={sub.title} code={sub.code}>
+          <sub.Component />
+        </DemoBlock>
+      ))}
       <ApiTable props={doc.props} />
       <section className="doc-notes">
         <h2>使用建议</h2>

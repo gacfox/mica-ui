@@ -33,7 +33,7 @@ export const SwitchButton = forwardRef<HTMLButtonElement, SwitchButtonProps>(fun
 ) {
   const field = useContext(FieldBindingContext);
   const [current, setCurrent] = useControllableState({
-    value: checked ?? (field ? Boolean(field.value) : undefined),
+    value: checked !== undefined ? checked : (field ? Boolean(field.value) : undefined),
     defaultValue: defaultChecked,
   });
   return (

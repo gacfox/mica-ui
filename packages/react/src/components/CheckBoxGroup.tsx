@@ -33,7 +33,11 @@ export function CheckBoxGroup({
 }: CheckBoxGroupProps) {
   const field = useContext(FieldBindingContext);
   const external =
-    value ?? (field ? (field.value as Array<string | number> | undefined) : undefined);
+    value !== undefined
+      ? value
+      : field
+        ? (field.value as Array<string | number> | undefined)
+        : undefined;
   const [selected, setSelected] = useControllableState({ value: external, defaultValue });
   function toggle(optionValue: string | number) {
     const next = selected.includes(optionValue)
