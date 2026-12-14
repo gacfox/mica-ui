@@ -2083,7 +2083,11 @@
   display: inline-flex;
   align-items: center;
   gap: 9px;
-  padding: 5px 0 15px;
+  padding: 5px 0 14px;
+}
+
+.mica-slider.has-tick-labels {
+  padding-bottom: 28px;
 }
 
 .mica-slider__rail {
@@ -2165,14 +2169,16 @@
 
 .mica-slider__ticks {
   position: absolute;
-  right: 9px;
-  bottom: 0;
+  top: calc(50% + 4px);
+  right: 0;
   left: 0;
   height: 12px;
+  pointer-events: none;
 }
 
 .mica-slider__tick {
   position: absolute;
+  top: 0;
   left: var(--mica-slider-tick);
   color: var(--mica-text-muted-color);
   font-size: 10px;
@@ -2183,12 +2189,19 @@
 
 .mica-slider__tick::before {
   position: absolute;
-  top: -5px;
+  top: 0;
   left: 50%;
   width: 1px;
-  height: 3px;
+  height: 4px;
   content: '';
   background: var(--mica-border-strong-color);
+}
+
+.mica-slider__tick-label {
+  position: absolute;
+  top: 5px;
+  left: 0;
+  transform: translateX(-50%);
 }
 
 .mica-slider.is-vertical {
@@ -2227,26 +2240,43 @@
   direction: rtl;
 }
 
+.mica-slider.is-vertical.has-tick-labels {
+  padding-right: 28px;
+  padding-bottom: 0;
+}
+
 .mica-slider.is-vertical .mica-slider__ticks {
   top: 0;
   right: auto;
   bottom: 0;
-  left: calc(100% + 4px);
+  left: calc(100% + 2px);
   width: 12px;
   height: auto;
 }
 
 .mica-slider.is-vertical .mica-slider__tick {
-  top: var(--mica-slider-tick);
+  top: auto;
+  bottom: var(--mica-slider-tick);
   left: 0;
-  transform: translateY(-50%);
+  transform: translateY(50%);
 }
 
 .mica-slider.is-vertical .mica-slider__tick::before {
   top: 50%;
-  left: -5px;
+  left: 0;
   width: 3px;
   height: 1px;
+  transform: translateY(-50%);
+}
+
+.mica-slider.is-vertical .mica-slider__tick-label {
+  top: 50%;
+  left: 5px;
+  transform: translateY(-50%);
+}
+
+.mica-slider.is-vertical.has-ticks output {
+  margin-left: 8px;
 }
 
 .mica-slider output {

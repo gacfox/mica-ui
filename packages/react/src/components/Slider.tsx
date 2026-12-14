@@ -94,14 +94,19 @@ export function Slider({
     if (Array.isArray(ticks)) {
       return ticks.map((tick) => (typeof tick === 'number' ? { value: tick } : tick));
     }
+    // step=1 等细粒度步进不应生成上百个密集刻度，默认最多 20 段，否则回退为 4 段
+    const stepCount = Math.round(span / Number(step));
     const count =
       typeof ticks === 'number'
         ? Math.max(1, ticks)
-        : Math.round((numericMax - numericMin) / Number(step));
+        : Number(step) > 0 && stepCount >= 2 && stepCount <= 20
+          ? stepCount
+          : 4;
     return Array.from({ length: count + 1 }, (_, index) => ({
       value: numericMin + ((numericMax - numericMin) / count) * index,
     }));
   })();
+  const hasTickLabels = tickValues.some((tick) => tick.label != null);
 
   const railStyle = {
     '--mica-slider-start': `${progressStart}%`,
@@ -115,6 +120,8 @@ export function Slider({
         'mica-slider',
         range && 'mica-slider--range',
         vertical && 'is-vertical',
+        tickValues.length > 0 && 'has-ticks',
+        hasTickLabels && 'has-tick-labels',
         disabled && 'is-disabled',
         className as string,
       )}
@@ -166,24 +173,26 @@ export function Slider({
             }}
           />
         )}
+        {tickValues.length > 0 && (
+          <span className="mica-slider__ticks" aria-hidden="true">
+            {tickValues.map((tick) => (
+              <span
+                key={tick.value}
+                className="mica-slider__tick"
+                style={
+                  {
+                    '--mica-slider-tick': `${((tick.value - numericMin) / span) * 100}%`,
+                  } as CSSProperties
+                }
+              >
+                {tick.label != null && (
+                  <span className="mica-slider__tick-label">{tick.label}</span>
+                )}
+              </span>
+            ))}
+          </span>
+        )}
       </span>
-      {tickValues.length > 0 && (
-        <span className="mica-slider__ticks" aria-hidden="true">
-          {tickValues.map((tick) => (
-            <span
-              key={tick.value}
-              className="mica-slider__tick"
-              style={
-                {
-                  '--mica-slider-tick': `${((tick.value - numericMin) / span) * 100}%`,
-                } as CSSProperties
-              }
-            >
-              {tick.label}
-            </span>
-          ))}
-        </span>
-      )}
       {showValue && (
         <output>
           {range

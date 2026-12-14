@@ -138,6 +138,21 @@ test('centers the vertical timeline line under its dots', async ({ page }) => {
   expect(Math.max(...offsets)).toBeLessThanOrEqual(1);
 });
 
+test('renders coarse slider ticks aligned with the rail', async ({ page }) => {
+  await page.goto('/#/components/slider');
+  const demo = page.locator('.demo-block').first();
+  const sliders = demo.locator('.mica-slider');
+  await expect(sliders.nth(0).locator('.mica-slider__tick')).toHaveCount(5);
+  await expect(sliders.nth(1).locator('.mica-slider__tick')).toHaveCount(5);
+  const [railBox, ticksBox] = await Promise.all([
+    sliders.nth(0).locator('.mica-slider__rail').boundingBox(),
+    sliders.nth(0).locator('.mica-slider__ticks').boundingBox(),
+  ]);
+  expect(railBox && ticksBox).toBeTruthy();
+  expect(Math.abs((railBox?.x ?? 0) - (ticksBox?.x ?? 0))).toBeLessThanOrEqual(1);
+  expect(Math.abs((railBox?.width ?? 0) - (ticksBox?.width ?? 0))).toBeLessThanOrEqual(1);
+});
+
 test('renders a visible ConnectionLine workflow between two ports', async ({ page }) => {
   await page.goto('/#/components/connection-line');
   const demo = page.locator('.connection-line-demo');

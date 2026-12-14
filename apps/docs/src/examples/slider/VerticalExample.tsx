@@ -15,7 +15,7 @@ export default function VerticalExample() {
       }}
     >
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
-        <Slider vertical value={value} onChange={(v) => setValue(v as number)} showValue />
+        <Slider vertical value={value} onChange={(v) => setValue(v as number)} showValue ticks />
         <span style={{ fontSize: 12, color: '#999' }}>纵向</span>
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>

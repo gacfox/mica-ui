@@ -345,7 +345,12 @@ export const inputDocs: ComponentDoc[] = [
         p('showValue', 'boolean', '显示当前值', 'false'),
         p('range', 'boolean', '双滑块范围选择', 'false'),
         p('vertical', 'boolean', '纵向显示', 'false'),
-        p('ticks', 'boolean | number | number[] | SliderTick[]', '显示刻度或刻度标签', 'false'),
+        p(
+          'ticks',
+          'boolean | number | number[] | SliderTick[]',
+          'true 按 step 分段（2–20 段，否则 4 段）；数字 N 表示 N 等分；数组支持自定义刻度',
+          'false',
+        ),
         p('formatValue', '(value: number) => ReactNode', '自定义数值显示'),
         p('min', 'number', '最小值', '0'),
         p('max', 'number', '最大值', '100'),
