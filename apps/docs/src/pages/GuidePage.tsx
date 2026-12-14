@@ -1,7 +1,10 @@
 import { Button } from '@gacfox/mica-ui';
-import { CodeBlock, GuideSection, PageHeader } from '../docs-ui';
+import { ApiTable, CodeBlock, GuideSection, PageHeader } from '../docs-ui';
 import { navigate } from '../router';
+import { p } from '../content/docs/helpers';
 import IconsExample from '../examples/IconsExample';
+import DataSourceGuideExample from '../examples/DataSourceGuideExample';
+import EditableRowsGuideExample from '../examples/EditableRowsGuideExample';
 import { NotFound } from './ComponentDocPage';
 
 const installCode = `npm install @gacfox/mica-ui`;
@@ -90,6 +93,10 @@ const content: Record<string, { title: string; description: string }> = {
   'data-source': {
     title: 'DataSource 数据管理',
     description: '统一处理本地组件与远程服务之间的数据查询。',
+  },
+  'editable-rows': {
+    title: 'EditableRowsStore 行编辑',
+    description: '维护行变更集，支持批量提交与一键撤销。',
   },
   accessibility: { title: '可访问性与 SSR', description: '键盘、焦点、语义和服务端渲染约定。' },
 };
@@ -210,11 +217,96 @@ export default function GuidePage({ slug }: { slug: string }) {
             <p>
               相同查询自动去重；查询变化取消旧请求；过期响应不会覆盖新数据。支持缓存、强制刷新、失效和有限重试。
             </p>
+          </GuideSection>
+          <DataSourceGuideExample />
+          <ApiTable
+            title="DataSourceOptions 构造配置"
+            kind="types"
+            props={[
+              p(
+                'load',
+                '(query: DataQuery, signal: AbortSignal) => Promise<DataResult<T>>',
+                '数据加载函数',
+              ),
+              p('initialQuery', 'Partial<DataQuery>', '初始查询条件', '{ page: 1, pageSize: 20 }'),
+              p('cacheTime', 'number', '查询结果缓存毫秒数', '30_000'),
+              p('retries', 'number', '请求失败后的重试次数', '0'),
+            ]}
+          />
+          <ApiTable
+            title="DataSource 方法"
+            kind="methods"
+            props={[
+              p(
+                'load',
+                '(query?: DataQuery, force?: boolean) => Promise<DataResult<T>>',
+                '按查询加载数据',
+              ),
+              p(
+                'setQuery',
+                '(patch: Partial<DataQuery>, force?: boolean) => Promise<DataResult<T>>',
+                '合并查询条件并加载；过滤/排序变化自动回到第 1 页',
+              ),
+              p('refresh', '() => Promise<DataResult<T>>', '跳过缓存强制刷新当前查询'),
+              p('invalidate', '() => void', '清空缓存'),
+              p('destroy', '() => void', '中止请求并清空缓存与订阅'),
+              p('getSnapshot', '() => DataSourceSnapshot<T>', '获取当前快照'),
+              p('subscribe', '(listener: () => void) => () => void', '订阅快照变化'),
+            ]}
+          />
+          <ApiTable
+            title="DataQuery / DataResult 类型"
+            kind="types"
+            props={[
+              p('page', 'number', '页码'),
+              p('pageSize', 'number', '每页条数'),
+              p('search', 'string', '搜索关键字'),
+              p('filters', 'Record<string, unknown>', '列过滤值'),
+              p('sorts', 'GridSort[]', '排序条件'),
+              p('rows', 'T[]', 'DataResult：当前页数据'),
+              p('total', 'number', 'DataResult：总记录数'),
+            ]}
+          />
+        </>
+      )}
+      {slug === 'editable-rows' && (
+        <>
+          <GuideSection title="变更集工作区">
             <p>
-              可编辑表格可以把 DataSource 加载结果同步到 EditableRowsStore，再通过
-              inserted、updated、deleted 变更集一次性提交；撤销时直接 rejectChanges。
+              EditableRowsStore 以初始数据为基线记录 inserted、updated、deleted
+              变更。可编辑表格可以把 DataSource 加载结果同步到 store，确认时调用
+              acceptChanges，撤销时调用 rejectChanges。
             </p>
           </GuideSection>
+          <EditableRowsGuideExample />
+          <ApiTable
+            title="useEditableRows / EditableRowsStore"
+            kind="methods"
+            description="const { store, snapshot } = useEditableRows(rowKey, initialRows)"
+            props={[
+              p('setRows', '(rows: T[]) => void', '重置基线和当前行，并清空变更记录'),
+              p('appendRow', '(row: T) => void', '追加新行'),
+              p('insertRow', '(index: number, row: T) => void', '在指定位置插入新行'),
+              p('updateRow', '(key: unknown, patch: Partial<T>) => void', '按主键局部更新行'),
+              p('deleteRow', '(key: unknown) => void', '按主键删除行'),
+              p('getChanges', '() => RowChanges<T>', '获取 inserted / updated / deleted'),
+              p('acceptChanges', '() => void', '将当前行设为新基线并清空变更'),
+              p('rejectChanges', '() => void', '恢复到基线并清空变更'),
+              p('getSnapshot', '() => EditableRowsSnapshot<T>', '获取 { rows, changes }'),
+              p('subscribe', '(listener: () => void) => () => void', '订阅变更'),
+            ]}
+          />
+          <ApiTable
+            title="RowChanges / EditableRowsSnapshot 类型"
+            kind="types"
+            props={[
+              p('inserted', 'T[]', '新增行列表'),
+              p('updated', 'T[]', '修改后的行列表'),
+              p('deleted', 'T[]', '被删除的基线行列表'),
+              p('rows', 'T[]', '当前全部行数据'),
+              p('changes', 'RowChanges<T>', '当前变更集'),
+            ]}
+          />
         </>
       )}
       {slug === 'accessibility' && (

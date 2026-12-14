@@ -60,13 +60,12 @@ function ToastView({ toast, onClose }: { toast: ToastItem; onClose: () => void }
   );
 }
 
-export function ToastProvider({
-  children,
-  placement = 'topRight',
-}: {
+export interface ToastProviderProps {
   children: ReactNode;
   placement?: ToastPlacement;
-}) {
+}
+
+export function ToastProvider({ children, placement = 'topRight' }: ToastProviderProps) {
   const [toasts, setToasts] = useState<ToastItem[]>([]);
   const close = useCallback(
     (id: number) => setToasts((items) => items.filter((item) => item.id !== id)),

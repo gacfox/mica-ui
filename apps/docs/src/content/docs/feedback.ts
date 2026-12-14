@@ -1,0 +1,272 @@
+import { p, docApi, type ComponentDoc } from './helpers';
+
+export const feedbackDocs: ComponentDoc[] = [
+  docApi(
+    'popover',
+    'Popover 浮层',
+    '反馈',
+    '公开锚点/坐标浮层基元，支持翻转、滚动跟随、外部点击和统一层级。',
+    [
+      {
+        title: 'Popover 属性',
+        description: 'Dropdown 与 Popover 为同一实现。',
+        source: { file: 'Popover.tsx', interfaces: ['PopoverProps'] },
+        props: [
+          p('open', 'boolean', '受控打开状态'),
+          p('onClose', '() => void', '关闭回调'),
+          p('anchorRef', 'RefObject<HTMLElement | null>', '锚点元素引用'),
+          p('position', 'PopoverPosition', '鼠标或固定坐标'),
+          p('placement', 'PopoverPlacement', '显示方向', "'bottom-start'"),
+          p('matchWidth', 'boolean', '匹配锚点宽度', 'false'),
+          p('closeOnOutsideClick', 'boolean', '外部点击关闭', 'true'),
+          p('closeOnEscape', 'boolean', '按 Escape 关闭', 'true'),
+          p('autoFlip', 'boolean', '空间不足时自动翻转', 'true'),
+          p('className', 'string', '浮层自定义类名'),
+          p('children', 'ReactNode', '浮层内容'),
+        ],
+      },
+      {
+        title: 'PopoverPosition 类型',
+        kind: 'types',
+        source: { file: 'Popover.tsx', interfaces: ['PopoverPosition'] },
+        props: [p('x', 'number', 'X 坐标'), p('y', 'number', 'Y 坐标')],
+      },
+    ],
+  ),
+  docApi(
+    'context-menu',
+    'ContextMenu 右键菜单',
+    '反馈',
+    '在鼠标坐标处显示菜单，支持右键拦截、外部点击和 Escape 关闭。',
+    [
+      {
+        title: 'ContextMenu 属性',
+        source: { file: 'ContextMenu.tsx', interfaces: ['ContextMenuProps'] },
+        props: [
+          p('open', 'boolean', '受控打开状态'),
+          p('position', 'PopoverPosition', '菜单显示坐标'),
+          p('onClose', '() => void', '关闭回调'),
+          p('children', 'ReactNode', '菜单内容'),
+          p('className', 'string', '自定义类名'),
+        ],
+      },
+      {
+        title: 'useContextMenu 返回值',
+        kind: 'methods',
+        props: [
+          p('open', 'boolean', '当前是否打开'),
+          p('position', 'PopoverPosition', '当前坐标'),
+          p('openAt', '(eventOrPosition) => void', '在鼠标事件或指定坐标打开'),
+          p('close', '() => void', '关闭菜单'),
+        ],
+      },
+    ],
+  ),
+  docApi(
+    'loading-overlay',
+    'LoadingOverlay 加载遮罩',
+    '反馈',
+    '可放在任意容器或全屏上的加载遮罩，统一加载状态和提示样式。',
+    [
+      {
+        title: 'LoadingOverlay 属性',
+        inherits: ['HTMLAttributes<HTMLDivElement>'],
+        source: { file: 'LoadingOverlay.tsx', interfaces: ['LoadingOverlayProps'] },
+        props: [
+          p('loading', 'boolean', '是否显示遮罩', 'true'),
+          p('text', 'ReactNode', '加载提示文字'),
+          p('fullScreen', 'boolean', '使用全屏 Portal 遮罩', 'false'),
+          p('children', 'ReactNode', '被遮罩覆盖的内容'),
+        ],
+      },
+      {
+        title: 'Spinner 属性',
+        inherits: ['HTMLAttributes<HTMLSpanElement>'],
+        source: { file: 'LoadingOverlay.tsx', interfaces: ['SpinnerProps'] },
+        props: [p('text', 'ReactNode', '加载提示文字；默认使用 locale')],
+      },
+    ],
+  ),
+  docApi(
+    'drawer',
+    'Drawer 抽屉',
+    '反馈',
+    '复用 WindowBase 的侧边抽屉，支持四边停靠、遮罩和焦点管理。',
+    [
+      {
+        title: 'Drawer 属性',
+        inherits: ['WindowBaseProps（详见 Window 页面）'],
+        source: { file: 'Drawer.tsx', interfaces: ['DrawerProps'] },
+        props: [
+          p('placement', "'left' | 'right' | 'top' | 'bottom'", '停靠方向', "'right'"),
+          p('width', 'number | string', '左右停靠时为宽度，上下停靠时为高度', '380'),
+        ],
+      },
+      {
+        title: '常用继承属性',
+        description:
+          '以下属性来自 WindowBase；Drawer 已固定 dialogMode、禁用拖动/缩放/最大化/最小化。',
+        props: [
+          p('open', 'boolean', '受控打开状态'),
+          p('defaultOpen', 'boolean', '非受控默认打开状态', 'false'),
+          p('onOpenChange', '(open: boolean) => void', '打开状态变化回调'),
+          p('title', 'ReactNode', '抽屉标题'),
+          p('footer', 'ReactNode', '抽屉页脚'),
+          p('modal', 'boolean', '显示遮罩并限制焦点', 'true'),
+          p('closable', 'boolean', '显示关闭按钮', 'true'),
+          p('closeOnEscape', 'boolean', '按 Escape 关闭', 'true'),
+          p('closeOnMaskClick', 'boolean', '点击遮罩关闭', 'true'),
+          p('keepAlive', 'boolean', '关闭时保留内部状态', 'true'),
+          p('container', 'HTMLElement | null | (() => HTMLElement | null)', '限制范围的容器'),
+        ],
+      },
+    ],
+  ),
+  docApi('dialog', 'Dialog 对话框', '反馈', '支持焦点管理、Escape 和遮罩关闭的模态窗口。', [
+    {
+      title: 'Dialog 属性',
+      inherits: ['HTMLAttributes<HTMLDivElement>（省略 title）'],
+      source: { file: 'Dialog.tsx', interfaces: ['DialogProps'] },
+      props: [
+        p('open', 'boolean', '受控打开状态'),
+        p('onOpenChange', '(open: boolean) => void', '打开状态变化回调'),
+        p('title', 'ReactNode', '对话框标题'),
+        p('footer', 'ReactNode', '对话框页脚'),
+        p('modal', 'boolean', '模态模式', 'true'),
+        p('closable', 'boolean', '显示关闭按钮', 'true'),
+        p('closeOnEscape', 'boolean', '按 Escape 关闭', 'true'),
+        p('closeOnMaskClick', 'boolean', '点击遮罩关闭', 'true'),
+        p('width', 'number | string', '对话框宽度', '480'),
+        p('bodyStyle', 'CSSProperties', '正文区域样式'),
+      ],
+    },
+  ]),
+  docApi(
+    'messager',
+    'Messager 消息服务',
+    '反馈',
+    '使用 Promise 调用 alert、confirm、prompt，或打开可更新的进度消息。',
+    [
+      {
+        title: 'MessagerApi 方法',
+        description: '通过 useMessager 获取。',
+        kind: 'methods',
+        source: { file: 'Messager.tsx', interfaces: ['MessagerApi'] },
+        props: [
+          p('alert', '(options) => Promise<void>', '提示消息'),
+          p('confirm', '(options) => Promise<boolean>', '确认消息'),
+          p('prompt', '(options) => Promise<string | null>', '输入消息'),
+          p('progress', '(options) => MessagerProgressHandle', '打开进度消息'),
+        ],
+      },
+      {
+        title: 'MessagerOptions 类型',
+        kind: 'types',
+        source: { file: 'Messager.tsx', interfaces: ['MessagerOptions'] },
+        props: [
+          p('title', 'ReactNode', '标题'),
+          p('content', 'ReactNode', '正文内容'),
+          p('icon', 'ReactNode', '自定义图标'),
+          p('confirmText', 'string', '确认按钮文案'),
+          p('cancelText', 'string', '取消按钮文案'),
+          p('defaultValue', 'string', 'prompt 默认值'),
+          p('placeholder', 'string', 'prompt 占位文字'),
+        ],
+      },
+      {
+        title: 'MessagerProgressOptions / Handle 类型',
+        kind: 'types',
+        inherits: ['MessagerOptions'],
+        source: {
+          file: 'Messager.tsx',
+          interfaces: ['MessagerProgressOptions', 'MessagerProgressHandle'],
+        },
+        props: [
+          p('value', 'number', '进度值'),
+          p('max', 'number', '最大值'),
+          p('closable', 'boolean', '显示关闭按钮', 'true'),
+          p('update', '(value: number, text?: ReactNode) => void', '更新进度'),
+          p('close', '() => void', '关闭进度消息'),
+        ],
+      },
+      {
+        title: 'MessagerProvider 配置',
+        description: '需要在应用根部挂载一次，内部消息使用 Dialog 呈现。',
+        source: { file: 'Messager.tsx', interfaces: ['MessagerProviderProps'] },
+        props: [p('children', 'ReactNode', '应用内容')],
+      },
+    ],
+  ),
+  docApi(
+    'toast',
+    'Toast 全局通知',
+    '反馈',
+    '轻量、自动关闭的全局反馈通知，位置由 ToastProvider 统一配置。',
+    [
+      {
+        title: 'ToastApi 方法',
+        description: '通过 useToast 获取；placement 由 ToastProvider 统一配置。',
+        kind: 'methods',
+        source: { file: 'Toast.tsx', interfaces: ['ToastApi'] },
+        props: [
+          p('open', '(options: ToastOptions) => number', '显示通知并返回 ID'),
+          p('close', '(id: number) => void', '按 ID 关闭通知'),
+          p('info', '(content, duration?) => number', '信息通知'),
+          p('success', '(content, duration?) => number', '成功通知'),
+          p('warning', '(content, duration?) => number', '警告通知'),
+          p('danger', '(content, duration?) => number', '错误通知'),
+        ],
+      },
+      {
+        title: 'ToastOptions 类型',
+        kind: 'types',
+        source: { file: 'Toast.tsx', interfaces: ['ToastOptions'] },
+        props: [
+          p('content', 'ReactNode', '通知内容'),
+          p('type', "'info' | 'success' | 'warning' | 'danger'", '通知类型', "'info'"),
+          p('duration', 'number', '自动关闭毫秒数，0 为常驻', '3000'),
+          p('showIcon', 'boolean', '显示类型图标', 'true'),
+        ],
+      },
+      {
+        title: 'ToastProvider 配置',
+        description: '需要在应用根部挂载一次，统一控制通知容器位置。',
+        source: { file: 'Toast.tsx', interfaces: ['ToastProviderProps'] },
+        props: [
+          p('children', 'ReactNode', '应用内容'),
+          p(
+            'placement',
+            "'topRight' | 'topLeft' | 'bottomRight' | 'bottomLeft'",
+            '通知容器位置',
+            "'topRight'",
+          ),
+        ],
+      },
+    ],
+  ),
+  docApi(
+    'tooltip',
+    'Tooltip 文字提示',
+    '反馈',
+    '悬停或键盘聚焦时显示辅助说明，支持延迟、鼠标跟随和自动翻转。',
+    [
+      {
+        title: 'Tooltip 属性',
+        inherits: ['HTMLAttributes<HTMLSpanElement>（省略 content）'],
+        source: { file: 'Tooltip.tsx', interfaces: ['TooltipProps'] },
+        props: [
+          p('content', 'ReactNode', '提示内容'),
+          p('position', "'top' | 'bottom' | 'left' | 'right'", '显示方向', "'top'"),
+          p('children', 'ReactNode', '触发元素'),
+          p('open', 'boolean', '受控显隐'),
+          p('defaultOpen', 'boolean', '非受控默认显隐', 'false'),
+          p('onOpenChange', '(open: boolean) => void', '显隐变化回调'),
+          p('showDelay', 'number', '显示延迟毫秒数', '0'),
+          p('hideDelay', 'number', '隐藏延迟毫秒数', '100'),
+          p('trackMouse', 'boolean', '跟随鼠标坐标', 'false'),
+          p('disabled', 'boolean', '禁用提示', 'false'),
+        ],
+      },
+    ],
+  ),
+];

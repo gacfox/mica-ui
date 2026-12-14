@@ -676,6 +676,18 @@ body {
   font-size: 17px;
 }
 
+.api-section__description,
+.api-section__inherits {
+  margin: 0 0 10px;
+  color: var(--mica-text-secondary-color);
+  font-size: 12px;
+  line-height: 1.65;
+}
+
+.api-section__inherits code {
+  margin: 0 3px;
+}
+
 .api-section .mica-grid td {
   height: auto;
   min-height: 34px;

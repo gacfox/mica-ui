@@ -83,6 +83,7 @@ const exampleFiles: Record<string, string> = {
   'progress-bar': 'ProgressBarExample',
   dialog: 'DialogExample',
   window: 'WindowExample',
+  'window-taskbar': 'WindowTaskbarExample',
   messager: 'MessagerExample',
   toast: 'ToastExample',
   tooltip: 'TooltipExample',
@@ -163,7 +164,9 @@ function getSubExamples(slug: string): SubExample[] | undefined {
     .sort((left, right) => {
       const leftIndex = order.indexOf(left.path);
       const rightIndex = order.indexOf(right.path);
-      return (leftIndex < 0 ? order.length : leftIndex) - (rightIndex < 0 ? order.length : rightIndex);
+      return (
+        (leftIndex < 0 ? order.length : leftIndex) - (rightIndex < 0 ? order.length : rightIndex)
+      );
     })
     .map(({ path: _path, ...example }) => example);
 }

@@ -24,7 +24,16 @@ export default function ComponentDocPage({ slug }: { slug: string }) {
           <sub.Component />
         </DemoBlock>
       ))}
-      <ApiTable props={doc.props} />
+      {doc.api.map((section) => (
+        <ApiTable
+          key={section.title}
+          title={section.title}
+          description={section.description}
+          kind={section.kind}
+          inherits={section.inherits}
+          props={section.props}
+        />
+      ))}
       <section className="doc-notes">
         <h2>使用建议</h2>
         <p>

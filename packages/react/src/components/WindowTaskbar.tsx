@@ -19,7 +19,11 @@ interface WindowTaskbarRegistry {
 
 const WindowTaskbarContext = createContext<WindowTaskbarRegistry | null>(null);
 
-export function WindowTaskbarProvider({ children }: { children: ReactNode }) {
+export interface WindowTaskbarProviderProps {
+  children: ReactNode;
+}
+
+export function WindowTaskbarProvider({ children }: WindowTaskbarProviderProps) {
   const [entries, setEntries] = useState<WindowTaskbarItem[]>([]);
   const register = useCallback((item: WindowTaskbarItem) => {
     setEntries((current) => [...current.filter((entry) => entry.id !== item.id), item]);

@@ -59,30 +59,56 @@ export interface ApiProp {
   defaultValue?: string;
 }
 
-export function ApiTable({ props }: { props: ApiProp[] }) {
+export function ApiTable({
+  props,
+  title = 'API',
+  description,
+  kind = 'props',
+  inherits,
+}: {
+  props: ApiProp[];
+  title?: string;
+  description?: string;
+  kind?: 'props' | 'methods' | 'types';
+  inherits?: string[];
+}) {
+  const nameTitle = kind === 'methods' ? '方法' : kind === 'types' ? '字段' : '属性';
+  const typeTitle = kind === 'methods' ? '签名' : '类型';
   return (
     <section className="api-section">
-      <h2>API</h2>
+      <h2>{title}</h2>
+      {description && <p className="api-section__description">{description}</p>}
+      {inherits && inherits.length > 0 && (
+        <p className="api-section__inherits">
+          继承：
+          {inherits.map((item) => (
+            <code key={item}>{item}</code>
+          ))}
+          的属性。
+        </p>
+      )}
       <DataGrid<ApiProp> rows={props} rowKey="name" emptyText="该组件仅通过组合方式使用">
         <GridColumn<ApiProp>
           field="name"
-          title="属性"
+          title={nameTitle}
           width="20%"
           render={(value) => <code>{String(value)}</code>}
         />
         <GridColumn<ApiProp>
           field="type"
-          title="类型"
+          title={typeTitle}
           width="28%"
           render={(value) => <code>{String(value)}</code>}
         />
         <GridColumn<ApiProp> field="description" title="说明" />
-        <GridColumn<ApiProp>
-          field="defaultValue"
-          title="默认值"
-          width="14%"
-          render={(value) => (value ? <code>{String(value)}</code> : '—')}
-        />
+        {kind !== 'methods' && (
+          <GridColumn<ApiProp>
+            field="defaultValue"
+            title="默认值"
+            width="14%"
+            render={(value) => (value ? <code>{String(value)}</code> : '—')}
+          />
+        )}
       </DataGrid>
     </section>
   );

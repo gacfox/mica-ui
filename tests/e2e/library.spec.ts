@@ -355,6 +355,15 @@ test('opens and maximizes the desktop window documentation', async ({ page }) =>
   );
 });
 
+test('renders grouped API sections for DataGrid', async ({ page }) => {
+  await page.goto('/#/components/data-grid');
+  await expect(page.getByRole('heading', { name: 'DataGrid 属性', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'GridColumn 属性', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'DataGridHandle', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '类型', exact: true })).toBeVisible();
+  await expect(page.getByRole('cell', { name: 'beginEdit', exact: true })).toBeVisible();
+});
+
 test('pads TextBox addons away from the field borders', async ({ page }) => {
   await page.goto('/#/components/text-box');
   const before = page.locator('.mica-input__addon--before').first();

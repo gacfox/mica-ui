@@ -13,8 +13,9 @@
     "test:watch": "npm run test:watch --workspace @gacfox/mica-ui",
     "test:e2e": "playwright test",
     "test:e2e:update": "playwright test --update-snapshots",
-    "typecheck": "npm run typecheck --workspace @gacfox/mica-ui && npm run typecheck --workspace @mica-ui/docs",
+    "typecheck": "npm run typecheck --workspace @gacfox/mica-ui && npm run typecheck --workspace @mica-ui/docs && npm run check:api-docs",
     "lint": "eslint .",
+    "check:api-docs": "node apps/docs/scripts/check-api-docs.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "release": "npm run build && npm publish --workspace @gacfox/mica-ui --access public"

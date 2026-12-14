@@ -65,7 +65,11 @@ export type {
 export { Drawer } from './components/Drawer';
 export type { DrawerPlacement, DrawerProps } from './components/Drawer';
 export { WindowTaskbar, WindowTaskbarProvider, useWindowTaskbar } from './components/WindowTaskbar';
-export type { WindowTaskbarItem, WindowTaskbarProps } from './components/WindowTaskbar';
+export type {
+  WindowTaskbarItem,
+  WindowTaskbarProps,
+  WindowTaskbarProviderProps,
+} from './components/WindowTaskbar';
 export { Form, FormField, useForm, FieldBindingContext } from './components/Form';
 export type { FormProps, FormFieldProps, FieldBinding } from './components/Form';
 export { FormStore, getPath, setPath, registerRule } from './core/formStore';
@@ -122,11 +126,18 @@ export type {
   MessagerOptions,
   MessagerProgressHandle,
   MessagerProgressOptions,
+  MessagerProviderProps,
 } from './components/Messager';
 export { LoadingOverlay, Spinner } from './components/LoadingOverlay';
 export type { LoadingOverlayProps, SpinnerProps } from './components/LoadingOverlay';
 export { ToastProvider, useToast } from './components/Toast';
-export type { ToastApi, ToastOptions, ToastPlacement, ToastType } from './components/Toast';
+export type {
+  ToastApi,
+  ToastOptions,
+  ToastPlacement,
+  ToastProviderProps,
+  ToastType,
+} from './components/Toast';
 export { DataList } from './components/DataList';
 export type { DataListProps } from './components/DataList';
 export { FileButton } from './components/FileButton';

@@ -35,6 +35,7 @@ const guideLinks = [
   ['theming', '主题与定制'],
   ['form', 'Form 表单'],
   ['data-source', 'DataSource 数据管理'],
+  ['editable-rows', 'EditableRowsStore 行编辑'],
   ['accessibility', '可访问性与 SSR'],
 ] as const;
 

@@ -44,7 +44,11 @@ interface Request {
   resolve: (value: unknown) => void;
 }
 
-export function MessagerProvider({ children }: { children: ReactNode }) {
+export interface MessagerProviderProps {
+  children: ReactNode;
+}
+
+export function MessagerProvider({ children }: MessagerProviderProps) {
   const { locale } = useMica();
   const [queue, setQueue] = useState<Request[]>([]);
   const [current, setCurrent] = useState<Request | null>(null);
