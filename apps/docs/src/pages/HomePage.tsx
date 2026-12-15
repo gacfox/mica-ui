@@ -89,7 +89,7 @@ export default function HomePage() {
       </div>
       <div className="home-bottom-grid">
         <Panel title="安装与使用" collapsible>
-          <CodeBlock code="npm install @gacfox/mica-ui" language="bash" />
+          <CodeBlock code="npm install @gacfox/mica-ui # 待发布" language="bash" />
           <CodeBlock code={quickStart} title="App.tsx" />
         </Panel>
         <Panel title="核心能力" collapsible>
